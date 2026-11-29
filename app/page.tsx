@@ -1,6 +1,6 @@
+export const dynamic = 'force-dynamic';
+
 import { createClient } from "@supabase/supabase-js";
-
-
 
 type Artwork = {
   id: string;
