@@ -1,0 +1,69 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "../../src/utils/supabase/server";
+
+export type UploadState = { error?: string };
+
+function safeExtension(name: string) {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return /^[a-z0-9]{1,5}$/.test(ext) ? ext : "bin";
+}
+
+export async function uploadArtwork(
+  _previous: UploadState,
+  formData: FormData,
+): Promise<UploadState> {
+  const title = String(formData.get("title") ?? "").trim();
+  const file = formData.get("image");
+
+  if (!title) {
+    return { error: "请填写作品标题" };
+  }
+  if (!file || typeof file === "string" || file.size === 0) {
+    return { error: "请选择一张图片" };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return { error: "登录状态已失效，请先重新登录" };
+  }
+
+  const filePath = `${user.id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${safeExtension(file.name)}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("artworks")
+    .upload(filePath, file, {
+      contentType: file.type || undefined,
+      upsert: false,
+    });
+
+  if (uploadError) {
+    return { error: `图片上传失败：${uploadError.message}` };
+  }
+
+  const { data: publicUrl } = supabase.storage
+    .from("artworks")
+    .getPublicUrl(filePath);
+
+  const { error: insertError } = await supabase.from("artworks").insert({
+    title,
+    image_url: publicUrl.publicUrl,
+    user_id: user.id,
+  });
+
+  if (insertError) {
+    await supabase.storage.from("artworks").remove([filePath]);
+    return { error: `作品保存失败：${insertError.message}` };
+  }
+
+  revalidatePath("/");
+  redirect("/");
+}
