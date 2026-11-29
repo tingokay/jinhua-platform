@@ -1,5 +1,6 @@
-export const dynamic = 'force-dynamic';
+"use client";
 
+import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 type Artwork = {
@@ -10,30 +11,43 @@ type Artwork = {
   created_at: string;
 };
 
-export default async function HomePage() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabase = createClient(
+  "https://nawlqwhgiebrctrdgei.supabase.co",
+  "sb_publishable_gm5S3shM9f7vleleIFPEYg_p7pvw9Bh",
+);
 
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return (
-      <main className="min-h-screen bg-stone-50 px-6 py-16 text-stone-900">
-        <div className="mx-auto max-w-6xl">
-          <p className="rounded-xl bg-red-50 px-5 py-4 text-red-700">
-            缺少 Supabase 环境变量。
-          </p>
-        </div>
-      </main>
-    );
-  }
+export default function HomePage() {
+  const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey);
+  useEffect(() => {
+    async function loadArtworks() {
+      try {
+        const { data, error } = await supabase
+          .from("artworks")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-  const { data, error } = await supabase
-    .from("artworks")
-    .select("*")
-    .order("created_at", { ascending: false });
+        if (error) {
+          setMessage(`作品加载失败：${error.message}`);
+          return;
+        }
 
-  const artworks = (data ?? []) as Artwork[];
+        setArtworks((data ?? []) as Artwork[]);
+      } catch (error) {
+        setMessage(
+          error instanceof Error
+            ? `作品加载失败：${error.message}`
+            : "作品加载失败，请稍后再试。",
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadArtworks();
+  }, []);
 
   return (
     <main className="min-h-screen bg-stone-50 text-stone-900">
@@ -56,10 +70,14 @@ export default async function HomePage() {
           浏览、发现并支持正在生长的艺术实践。
         </p>
 
-        {error ? (
-          <p className="mt-12 rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">
-            作品加载失败：{error.message}
+        {message && (
+          <p className="mt-8 rounded-xl bg-red-50 px-5 py-4 text-sm text-red-700">
+            {message}
           </p>
+        )}
+
+        {loading ? (
+          <p className="mt-12 text-stone-500">正在加载作品…</p>
         ) : artworks.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-dashed border-stone-300 px-6 py-20 text-center">
             <p className="text-xl font-medium">还没有作品</p>
