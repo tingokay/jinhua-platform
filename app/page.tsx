@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "../src/utils/supabase/client";
+import { createClient } from "@supabase/supabase-js";
 
 type Artwork = {
   id: string;
@@ -15,38 +15,86 @@ type Artwork = {
 
 export default function HomePage() {
   const router = useRouter();
-  const supabase = createClient();3
 
   const [artworks, setArtworks] = useState<Artwork[]>([]);
-   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    async function loadPage() {
-      const [{ data: authData }, { data, error }] = await Promise.all([
-        supabase.auth.getUser(),
-        supabase
-          .from("artworks")
-          .select("id, user_id, title, image_url, created_at")
-          .order("created_at", { ascending: false }),
-      ]);
+    let isMounted = true;
 
-      setIsLoggedIn(Boolean(authData.user));
+    async function loadArtworks() {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-      if (error) {
-        setMessage(`作品加载失败：${error.message}`);
-      } else {
-        setArtworks((data ?? []) as Artwork[]);
+      if (!supabaseUrl || !supabaseAnonKey) {
+        if (isMounted) {
+          setMessage("缺少 Supabase 环境变量。");
+          setLoading(false);
+        }
+        return;
       }
 
-      setLoading(false);
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+      try {
+        const [
+          { data: sessionData },
+          { data: artworksData, error: artworksError },
+        ] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase.from("artworks").select("*").order("created_at", {
+            ascending: false,
+          }),
+        ]);
+
+        if (!isMounted) {
+          return;
+        }
+
+        setIsLoggedIn(Boolean(sessionData.session));
+
+        if (artworksError) {
+          setMessage(`作品加载失败：${artworksError.message}`);
+          return;
+        }
+
+        setArtworks((artworksData ?? []) as Artwork[]);
+      } catch (error) {
+        if (!isMounted) {
+          return;
+        }
+
+        setMessage(
+          error instanceof Error
+            ? `作品加载失败：${error.message}`
+            : "作品加载失败，请稍后再试。",
+        );
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
     }
 
-    loadPage();
-  }, [supabase]);
+    loadArtworks();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   async function handleSignOut() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      setMessage("缺少 Supabase 环境变量。");
+      return;
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -120,6 +168,7 @@ export default function HomePage() {
         ) : artworks.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-dashed border-stone-300 px-6 py-20 text-center">
             <p className="text-xl font-medium">还没有作品</p>
+
             <p className="mt-2 text-stone-600">
               成为第一位发布作品的艺术家。
             </p>
