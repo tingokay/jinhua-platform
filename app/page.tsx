@@ -1,81 +1,76 @@
-import Link from "next/link";
-import { createClient } from "../src/utils/supabase/server";
-
-type Artwork = {
-  id: string;
-  title: string | null;
-  image_url: string | null;
-};
+import { createClient } from "@supabase/supabase-js";
 
 export default async function HomePage() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("artworks").select("*");
-  const artworks = (data ?? []) as Artwork[];
+  // 直接使用你真实的 Supabase 地址和 Key
+  const supabase = createClient(
+    "https://nawlqwhgiebrctrdgei.supabase.co",
+    "sb_publishable_gm5S3shM9f7vleleIFPEYg_p7pvw9Bh"
+  );
+
+  // 获取数据
+  const { data: artworks } = await supabase
+    .from("artworks")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-900">
-      <header className="border-b border-stone-200">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            金花
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/upload"
-              className="rounded-full border border-stone-300 px-5 py-2 text-sm font-medium text-stone-900 transition hover:border-stone-900"
-            >
-              发布作品
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-full bg-stone-950 px-5 py-2 text-sm font-medium text-white transition hover:bg-stone-700"
-            >
-              去登录
-            </Link>
-          </div>
+    <div style={{ background: '#f2ece0', color: '#1a1815', fontFamily: '"Noto Serif SC", "Songti SC", serif', minHeight: '100vh' } as React.CSSProperties}>
+      
+      {/* 导航栏 */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', padding: '24px 40px', borderBottom: '1px solid rgba(26, 24, 21, 0.1)' }}>
+        <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>金花</div>
+        <div style={{ display: 'flex', gap: '20px' }}>
+          <a href="/upload" style={{ color: '#1a1815', textDecoration: 'none' }}>发布作品 ↗</a>
+          <a href="/login" style={{ color: '#1a1815', textDecoration: 'none' }}>登录</a>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <p className="text-xs tracking-[0.3em] text-stone-400">JINHUA ARTISTS</p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
-          独立艺术家的作品现场
-        </h1>
-        <p className="mt-4 text-stone-600">浏览、发现并支持正在生长的艺术实践。</p>
-
-        <div className="mt-10">
-          {error ? (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-10 text-center">
-              <p className="font-medium text-red-700">作品加载失败</p>
-              <p className="mt-2 text-sm text-red-600">{error.message}</p>
-              <p className="mt-3 text-xs text-red-500">
-                若提示域名无法解析，请检查 Supabase 项目 URL 是否完整（ref 应为 20 位）
-              </p>
-            </div>
-          ) : artworks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-20 text-center">
-              <p className="text-lg">还没有作品</p>
-              <p className="mt-2 text-stone-500">成为第一位发布作品的艺术家。</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {artworks.map((art) => (
-                <div key={art.id} className="overflow-hidden rounded-xl bg-white shadow-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={art.image_url ?? undefined}
-                    alt={art.title ?? "作品"}
-                    className="aspect-[4/5] w-full object-cover"
-                  />
-                  <div className="p-4">
-                    <h2 className="text-lg font-medium">{art.title ?? "未命名作品"}</h2>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+      <main style={{ padding: '60px 40px', maxWidth: '1200px', margin: '0 auto' }}>
+        
+        {/* 顶部大字 */}
+        <div style={{ marginBottom: '80px' }}>
+          <p style={{ fontSize: '0.8rem', letterSpacing: '0.2em', color: '#3d4e3b', marginBottom: '16px' }}>独立艺术平台 · 在线展览</p>
+          <h1 style={{ fontSize: '4rem', lineHeight: '1.2', marginBottom: '24px', fontWeight: 'bold' }}>
+            给未被定义的<br />
+            <span style={{ color: '#b92519' }}>创作一个现场。</span>
+          </h1>
+          <p style={{ fontSize: '1.2rem', lineHeight: '1.8', color: '#3d4e3b', maxWidth: '600px' }}>
+            金花收集游移在边缘、日常与想象之间的作品。我们相信，好的创作不必先被命名，才值得被看见。
+          </p>
         </div>
-      </div>
-    </main>
+
+        {/* 画廊标题 */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(26, 24, 21, 0.1)', paddingBottom: '16px', marginBottom: '40px' }}>
+          <h2 style={{ fontSize: '1.8rem' }}>当前展览</h2>
+          <p style={{ fontSize: '0.9rem', color: '#3d4e3b' }}>SELECTED WORKS · {artworks?.length || 0}</p>
+        </div>
+
+        {/* 渲染图片 */}
+        {artworks && artworks.length > 0 ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '40px' }}>
+            {artworks.map((art) => (
+              <div key={art.id} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ background: '#e7decf', overflow: 'hidden', aspectRatio: '4/5' }}>
+                  <img 
+                    src={art.image_url} 
+                    alt={art.title} 
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                  />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{art.title}</h3>
+                  <p style={{ fontSize: '0.85rem', color: '#3d4e3b' }}>原作 · 油画</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '100px 0', border: '1px dashed rgba(26, 24, 21, 0.2)' }}>
+            <h3 style={{ fontSize: '1.5rem', marginBottom: '12px' }}>画廊正在布展</h3>
+            <p style={{ color: '#3d4e3b' }}>第一件作品即将抵达。</p>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
