@@ -29,77 +29,85 @@ export default function UploadPage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-16 text-stone-900">
-      <div className="mx-auto w-full max-w-xl">
-        <Link
-          href="/"
-          className="mb-12 inline-block text-sm tracking-[0.2em] text-stone-500 hover:text-stone-950"
-        >
-          ← 返回首页
-        </Link>
+    <main className="min-h-screen bg-[var(--paper)]">
+      {/* 深色/砖红题头，沿用首页投递区视觉 */}
+      <section className="bg-[var(--brick-deep)] px-6 py-16 text-[#fff5eb] md:py-24">
+        <div className="mx-auto max-w-[860px]">
+          <Link href="/" className="label inline-block text-[rgba(255,245,235,0.7)] transition hover:text-[#fff5eb]">
+            ← 返回首页
+          </Link>
+          <p className="label mt-16 text-[rgba(255,245,235,0.7)]">NEW ARTWORK · 投递作品集</p>
+          <h1 className="serif mt-8 text-[clamp(3rem,9vw,5.5rem)] leading-[1.15]">
+            你做的东西，<br />
+            我们想看看。
+          </h1>
+          <p className="mt-8 max-w-[40rem] leading-[2] text-[rgba(255,245,235,0.85)]">
+            开放绘画、影像、声音、织物、书籍、物件及尚未有名字的创作。上传一件作品，让更多人看见你的创作。
+          </p>
+        </div>
+      </section>
 
-        <p className="text-xs tracking-[0.3em] text-stone-400">NEW ARTWORK</p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight">发布作品</h1>
-        <p className="mt-3 text-stone-600">上传一件作品，让更多人看见你的创作。</p>
-
-        <form action={formAction} className="mt-10 space-y-6">
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium">作品标题</span>
-            <input
-              type="text"
-              name="title"
-              required
-              maxLength={120}
-              placeholder="给作品起个名字"
-              className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-stone-900"
-            />
-          </label>
-
-          <div>
-            <span className="mb-2 block text-sm font-medium">作品图片</span>
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center transition hover:border-stone-900">
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={preview}
-                  alt="图片预览"
-                  className="mb-4 max-h-64 w-full rounded-lg object-contain"
-                />
-              ) : (
-                <span className="mb-2 text-3xl text-stone-300">＋</span>
-              )}
-              <span className="text-sm font-medium text-stone-700">
-                {fileName || "点击选择图片"}
-              </span>
-              <span className="mt-1 text-xs text-stone-400">
-                支持 JPG / PNG / WebP，建议 5MB 以内
-              </span>
+      {/* 表单 */}
+      <section className="px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-[860px]">
+          <form action={formAction} className="space-y-10">
+            <label className="block">
+              <span className="label mb-3 block">作品标题 / TITLE</span>
               <input
-                type="file"
-                name="image"
-                accept="image/*"
+                type="text"
+                name="title"
                 required
-                onChange={handleFileChange}
-                className="hidden"
+                maxLength={120}
+                placeholder="给作品起个名字"
+                className="field"
               />
             </label>
-          </div>
 
-          {state.error && (
-            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-              {state.error}
-            </p>
-          )}
+            <div>
+              <span className="label mb-3 block">作品图片 / IMAGE</span>
+              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[var(--line)] bg-[rgba(255,255,255,0.4)] px-6 py-12 text-center transition hover:border-[var(--brick)]">
+                {preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={preview}
+                    alt="图片预览"
+                    className="mb-6 max-h-80 w-full object-contain"
+                  />
+                ) : (
+                  <span className="serif mb-4 text-4xl text-[var(--brick)]">＋</span>
+                )}
+                <span className="text-sm">{fileName || "点击选择图片"}</span>
+                <span className="mt-2 text-xs text-[var(--ink-soft)]">
+                  支持 JPG / PNG / WebP，建议 5MB 以内
+                </span>
+                <input
+                  type="file"
+                  name="image"
+                  accept="image/*"
+                  required
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
+            </div>
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="w-full rounded-xl bg-stone-950 px-4 py-3 font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {pending ? "正在发布…" : "发布作品"}
-          </button>
-        </form>
-      </div>
+            {state.error && (
+              <p className="border border-[var(--brick)] bg-[rgba(184,64,44,0.06)] px-4 py-3 text-sm text-[var(--brick)]">
+                {state.error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={pending}
+              className="btn-paper-dark w-full disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span>{pending ? "正在发布…" : "发布作品"}</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
