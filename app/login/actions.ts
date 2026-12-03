@@ -17,7 +17,12 @@ export async function submitAuth(
     return { error: "请填写邮箱和密码" };
   }
 
-  const supabase = await createClient();
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch {
+    return { error: "登录服务暂时不可用，请稍后再试" };
+  }
 
   let result;
   try {

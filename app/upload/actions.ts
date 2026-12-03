@@ -25,7 +25,12 @@ export async function uploadArtwork(
     return { error: "请选择一张图片" };
   }
 
-  const supabase = await createClient();
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch {
+    return { error: "服务暂时不可用，请稍后再试" };
+  }
 
   const {
     data: { user },
