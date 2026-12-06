@@ -10,7 +10,7 @@
 | 路径 | `/Users/hello/Desktop/jinhua-platform` |
 | 远程 | `https://github.com/tingokay/jinhua-platform.git` |
 | 分支 | `main` |
-| 基线提交 | `62bb6b7`（harness 框架提交前） |
+| 基线提交 | `f141f29`（Harness 框架） |
 | 工作区 | 有 **1 个未提交改动**：`app/page.tsx`（3D 动效 + 本地 mock 图片改版） |
 
 > `app/page.tsx` 的未提交改版**没有**被 harness 框架提交覆盖。它引用的 `/art1.jpg`、`/art2.jpg`、`/art3.jpg`、`/art4.jpg` 目前不在 `public/`，直接运行会图片 404。是否采用这份改版，见 [`open-questions.md`](open-questions.md) 第 1 条。
@@ -68,7 +68,7 @@
 
 ## 已知问题 / 风险
 
-1. **构建基线**：本机 Node 20.18.0 下 `npm run build` 可能因 Tailwind 4.3.5 依赖 ESM-only `magic-string@1.x` 报 `ERR_REQUIRE_ESM`。解决方向见 `open-questions.md` 第 2 条。
+1. **构建基线**：本机 Node 20.18.0 下 `npm run build` 报 `ERR_REQUIRE_ESM`（Tailwind 4.3.5 依赖 ESM-only `magic-string@1.x`）。`npm run verify`、lint、typecheck 已通过；升级 Node 22 后再验 build。
 2. **Supabase fallback**：环境变量缺失时仍会“看起来能跑”，掩盖配置错误。
 3. **无自动化测试**：只有 lint/typecheck/harness/build。
 4. **首页方向未定**：服务端版 vs 3D 视觉版。
