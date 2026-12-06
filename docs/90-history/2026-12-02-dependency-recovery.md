@@ -1,5 +1,8 @@
 # 依赖修复 + Cloudflare 部署最终清单（2026-12-02）
 
+> 历史快照，归档于 2026-12-06。当前依赖/构建说明见
+> [`../10-runbooks/local-development.md`](../10-runbooks/local-development.md) 与 [`../00-overview/architecture.md`](../00-overview/architecture.md)。
+
 ## 一、已修复内容（本机已验证通过）
 
 ### 根本原因

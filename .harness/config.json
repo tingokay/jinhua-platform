@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "changeDir": "docs/40-changes",
+  "changeIndex": "docs/40-changes/README.md",
+  "changeIndexStart": "<!-- harness:changes:start -->",
+  "changeIndexEnd": "<!-- harness:changes:end -->",
+  "memoryDir": "memory",
+  "skillsDir": ".dsh/skills",
+  "exemptFromChangeRecord": [
+    "docs/**",
+    "memory/**",
+    ".dsh/**",
+    ".harness/**",
+    ".githooks/**",
+    ".github/**",
+    "*.md",
+    "LICENSE"
+  ],
+  "requiredFrontmatter": [
+    "title",
+    "date",
+    "status",
+    "author",
+    "scope"
+  ],
+  "requiredSections": [
+    "变更内容",
+    "原因",
+    "影响范围",
+    "验证方式",
+    "回滚方案"
+  ],
+  "allowedStatuses": [
+    "draft",
+    "done",
+    "reverted",
+    "superseded"
+  ],
+  "maxFileSizeBytes": 2097152,
+  "secretPatterns": [
+    {
+      "name": "JWT（可能是 Supabase/其他服务的密钥）",
+      "regex": "eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}",
+      "severity": "error"
+    },
+    {
+      "name": "Supabase secret key",
+      "regex": "sb_secret_[A-Za-z0-9_-]{16,}",
+      "severity": "error"
+    },
+    {
+      "name": "OpenAI API key",
+      "regex": "(?:^|[^A-Za-z0-9])sk-[A-Za-z0-9]{20,}",
+      "severity": "error"
+    },
+    {
+      "name": "GitHub token",
+      "regex": "ghp_[A-Za-z0-9]{30,}",
+      "severity": "error"
+    },
+    {
+      "name": "GitHub fine-grained token",
+      "regex": "github_pat_[A-Za-z0-9_]{30,}",
+      "severity": "error"
+    },
+    {
+      "name": "AWS access key",
+      "regex": "AKIA[0-9A-Z]{16}",
+      "severity": "error"
+    },
+    {
+      "name": "私钥",
+      "regex": "-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+      "severity": "error"
+    },
+    {
+      "name": "service_role 赋值",
+      "regex": "SUPABASE_SERVICE_ROLE_KEY\\s*=\\s*[^\\s'\\\"]{20,}",
+      "severity": "error"
+    }
+  ],
+  "warnPatterns": [
+    {
+      "name": "硬编码 Supabase publishable/anon key",
+      "regex": "sb_publishable_[A-Za-z0-9_-]{16,}",
+      "codeOnly": true
+    },
+    {
+      "name": "硬编码 Supabase URL",
+      "regex": "https://[a-z0-9]{20}\\.supabase\\.co",
+      "codeOnly": true
+    }
+  ],
+  "requiredFiles": [
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/README.md",
+    "docs/00-overview/architecture.md",
+    "docs/10-runbooks/local-development.md",
+    "docs/10-runbooks/deploy-cloudflare.md",
+    "docs/20-decisions/README.md",
+    "docs/40-changes/TEMPLATE.md",
+    "docs/40-changes/README.md",
+    "memory/README.md",
+    "memory/current-state.md",
+    "memory/open-questions.md",
+    "memory/lessons.md",
+    ".harness/config.json",
+    ".githooks/pre-commit",
+    ".githooks/commit-msg",
+    ".githooks/pre-push"
+  ],
+  "requiredPackageScripts": [
+    "prepare",
+    "harness:install",
+    "harness:verify",
+    "harness:index",
+    "harness:doctor",
+    "verify",
+    "typecheck"
+  ]
+}

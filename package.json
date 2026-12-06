@@ -2,11 +2,21 @@
   "name": "jinhua-platform",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "prepare": "node .harness/scripts/install-hooks.mjs",
+    "harness:install": "node .harness/scripts/install-hooks.mjs",
+    "harness:verify": "node .harness/scripts/verify.mjs",
+    "harness:index": "node .harness/scripts/index.mjs",
+    "harness:doctor": "node .harness/scripts/doctor.mjs",
+    "verify": "npm run harness:verify && npm run lint && npm run typecheck",
     "build:cf": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && wrangler dev",
     "deploy": "opennextjs-cloudflare build && wrangler deploy",

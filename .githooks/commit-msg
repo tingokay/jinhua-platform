@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+source .githooks/_node.sh
+
+exec "$NODE_BIN" .harness/scripts/commit-msg.mjs "$1"

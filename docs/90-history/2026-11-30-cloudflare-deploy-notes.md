@@ -1,5 +1,9 @@
 # Cloudflare Workers 部署配置说明（jinhua-platform）
 
+> 历史快照（2026-11-30），归档于 2026-12-06。
+> 其中 `next.config.ts` 片段、依赖版本、`observability` 配置与当前仓库已不一致；
+> 当前操作请看 [`../10-runbooks/deploy-cloudflare.md`](../10-runbooks/deploy-cloudflare.md)。
+
 ## 一、为什么白屏/转圈
 
 两个原因叠加：

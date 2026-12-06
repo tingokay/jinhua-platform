@@ -1,5 +1,8 @@
 # 金花艺术平台 · 上线清单
 
+> 历史快照（Netlify 时期），归档于 2026-12-06。Netlify 已不是当前目标；
+> 当前部署见 [`../10-runbooks/deploy-cloudflare.md`](../10-runbooks/deploy-cloudflare.md)。
+
 ## 一、已经完成（不用再动）
 
 - [x] 首页改为服务端渲染：数据在 Netlify 服务器上查，浏览器不再直连 Supabase

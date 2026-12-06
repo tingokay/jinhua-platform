@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+source .githooks/_node.sh
+
+echo "▶ harness 校验…"
+"$NODE_BIN" .harness/scripts/verify.mjs
+
+if [ ! -f node_modules/eslint/bin/eslint.js ]; then
+  echo "✖ 缺少 eslint，请先运行 npm install" >&2
+  exit 1
+fi
+if [ ! -f node_modules/typescript/bin/tsc ]; then
+  echo "✖ 缺少 typescript，请先运行 npm install" >&2
+  exit 1
+fi
+
+echo "▶ ESLint…"
+"$NODE_BIN" node_modules/eslint/bin/eslint.js
+
+echo "▶ TypeScript…"
+"$NODE_BIN" node_modules/typescript/bin/tsc --noEmit
+
+echo "✓ pre-push 通过（build 由 CI 执行）"
