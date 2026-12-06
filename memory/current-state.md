@@ -8,9 +8,9 @@
 | 项 | 值 |
 |---|---|
 | 路径 | `/Users/hello/Desktop/jinhua-platform` |
-| 远程 | `https://github.com/tingokay/jinhua-platform.git` |
+| 远程 | `git@github.com:tingokay/jinhua-platform.git`（SSH） |
 | 分支 | `main` |
-| 基线提交 | `f141f29`（Harness 框架） |
+| 基线提交 | `3795bd2`（已推送到 `origin/main`） |
 | 工作区 | 有 **1 个未提交改动**：`app/page.tsx`（3D 动效 + 本地 mock 图片改版） |
 
 > `app/page.tsx` 的未提交改版**没有**被 harness 框架提交覆盖。它引用的 `/art1.jpg`、`/art2.jpg`、`/art3.jpg`、`/art4.jpg` 目前不在 `public/`，直接运行会图片 404。是否采用这份改版，见 [`open-questions.md`](open-questions.md) 第 1 条。
